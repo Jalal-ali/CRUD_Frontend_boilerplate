@@ -13,6 +13,7 @@ const App = () => {
 
   }
   return (
+    <>
     <div>
       {items.length === 0 ? (
         <h1>No Items Found !</h1>
@@ -28,6 +29,7 @@ const App = () => {
       )}
       <h1>hello </h1>
     </div>
+    </>
   )
 }
 
