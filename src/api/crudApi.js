@@ -17,4 +17,12 @@ const getData = async () => {
         });
     return res.json();
 }
- export {addItem , getData}
+const getSingleItem = async (id) => {
+    const res = await fetch(`${BASE_URL}/item/${id}`,
+        {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+        });
+    return res.json();
+}
+ export {addItem , getData, getSingleItem}
