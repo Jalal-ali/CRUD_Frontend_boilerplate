@@ -1,0 +1,20 @@
+const BASE_URL = "http://localhost:3000/api/v2"
+
+const addItem = async (item) => {
+    const res = await fetch(`${BASE_URL}/add`,
+        {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+        });
+    return res.json();
+}
+const getData = async () => {
+    const res = await fetch(`${BASE_URL}/allitems`,
+        {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+        });
+    return res.json();
+}
+ export {addItem , getData}
