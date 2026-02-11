@@ -25,4 +25,13 @@ const getSingleItem = async (id) => {
         });
     return res.json();
 }
- export {addItem , getData, getSingleItem}
+const updateItem = async (id, item) => {
+    const res = await fetch(`${BASE_URL}/item/${id}`, 
+        {
+            method : "PUT", 
+            headers : {"Content-Type" : "application/json"},
+            body : JSON.stringify(item)
+        });
+        return res.json()
+}
+ export {addItem , getData, getSingleItem, updateItem}
