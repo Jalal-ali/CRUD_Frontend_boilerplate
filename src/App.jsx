@@ -19,10 +19,26 @@ const App = () => {
     console.log(data.data);
     setItems(data.data);
   }
+  // ADD Item
+  const add = async (title, description) => {
+
+    title = title.trim();
+    description = description.trim();
+    if (!title || !description) {
+      alert("Title and description are required !");
+      setTitles(p => ({ ...p, add: "" }));
+      setDescs(p => ({ ...p, add: "" }));
+      return;
+    }
+    const data = await addItem({ title, description })
+    setItems([...items, data.data]);
+    setTitles(p => ({ ...p, add: "" }));
+    setDescs(p => ({ ...p, add: "" }));
+  }
   // Get single item 
   const getItem = async () => {
     try {
-      const id = ids.get;
+      const id = ids.get.trim();
       if (!id || id.length === 0) {
         console.log("No ID is provided !");
         setIds(p => ({ ...p, get: "" }));
@@ -41,27 +57,19 @@ const App = () => {
       setIds(p => ({ ...p, get: "" }));
     }
     catch (error) {
-      console.log("Error:", error.message);
-
+    if (error.response?.status === 400){
+      console.log("Invalid ID format");
+    } else if (error.response?.status === 404) {
+      console.log("Item not found");
+    } else {
+      console.log("Something went wrong");
     }
   }
-  // ADD Item
-  const add = async (title, description) => {
-
-    title = title.trim();
-    description = description.trim();
-    if (!title || !description) {
-      alert("Title and description are required !");
-      return;
-    }
-    const data = await addItem({ title, description })
-    setItems([...items, data.data]);
-    setTitles(p => ({ ...p, add: "" }));
-    setDescs(p => ({ ...p, add: "" }));
   }
+
   // Update a Item 
   const update = async (title, description) => {
-    const id = ids.update;
+    const id = ids.update.trim();
     if (!id || id.length === 0) {
       console.log("No ID is provided !");
       setIds(p => ({ ...p, update: "" }));
@@ -143,8 +151,7 @@ const App = () => {
                   placeholder="Title"
                   value={titles.add}
                   onChange={(e) => {
-                    const val = e.target.value;
-                    if (val) setTitles(p => ({ ...p, add: val }));
+                    setTitles(p => ({ ...p, add: e.target.value }));                    
                   }}
                   required
                   className="border-2 border-gray-400/20 rounded px-3 py-2 focus:outline-none focus:border-emerald-400/30 focus:bg-emerald-50/30 transition"
@@ -153,8 +160,7 @@ const App = () => {
                   placeholder="Description"
                   value={descriptions.add}
                   onChange={(e) => {
-                    const val = e.target.value;
-                    if (val) setDescs(p => ({ ...p, add: val }));
+                    setDescs(p => ({ ...p, add: e.target.value }));
                   }}
                   required
                   className="border-2 border-gray-400/20 rounded px-3 py-2 h-28 resize-y focus:outline-none focus:border-emerald-400/30 focus:bg-emerald-50/30 transition"
@@ -175,8 +181,7 @@ const App = () => {
                 getItem();
               }} className='flex flex-col sm:flex-row sm:items-center gap-3'>
                 <input onChange={(e) => {
-                  const val = e.target.value.trim();
-                  if (val) setIds(p => ({ ...p, get: val }))
+                setIds(p => ({ ...p, get: e.target.value }))
                 }}
                   type="text" placeholder="Enter ID" value={ids.get} required className='border-2 border-gray-400/20 rounded px-3 py-2 w-full sm:w-auto focus:outline-none  focus:border-blue-400/30 focus:bg-blue-50/40 transition' />
                 <button type="submit" className='bg-blue-400 text-white px-4 py-2 rounded hover:bg-blue-500'>Search</button>
@@ -254,78 +259,78 @@ const App = () => {
             </div>
           </section>
           <div className="hidden fixed inset-0 z-40 min-h-full overflow-y-auto overflow-x-hidden transition flex items-center">
-  {/* overlay */}
-  <div
-    aria-hidden="true"
-    className="fixed inset-0 w-full h-full bg-black/50 cursor-pointer"
-  ></div>
-  {/* delete confirmation Modal */}
-  <div className="hidden relative w-full cursor-pointer pointer-events-none transition my-auto p-4">
-    <div className="hidden w-full py-2 bg-white/30 backdrop-blur-lg shadow-2xl border-2 border-gray-600/10 cursor-default pointer-events-auto  relative rounded-xl mx-auto max-w-sm">
-      <button
-        tabIndex={-1}
-        type="button"
-        className="absolute top-2 right-2 rtl:right-auto rtl:left-2"
-      >
-        <svg
-          title="Close"
-          tabIndex={-1}
-          className="h-4 w-4 cursor-pointer text-gray-400"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            fillRule="evenodd"
-            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-            clipRule="evenodd"
-          />
-        </svg>
-        <span className="sr-only">Close</span>
-      </button>
-      <div className="space-y-2 p-2">
-        <div className="p-4 space-y-2 text-center dark:text-white">
-          <h2
-            className="text-xl font-bold tracking-tight"
-            id="page-action.heading"
-          >
-            Delete John Doe
-          </h2>
-          <p className="text-gray-500">
-            Are you sure you would like to do this?
-          </p>
-        </div>
-      </div>
-      <div className="space-y-2">
-        <div
-          aria-hidden="true"
-          className="border-t dark:border-gray-700 px-2"
-        />
-        <div className="px-6 py-2">
-          <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center py-1 gap-1 font-medium rounded-lg border transition-colors outline-none focus:ring-offset-2 focus:ring-2 focus:ring-inset dark:focus:ring-offset-0 min-h-[2.25rem] px-4 text-sm text-gray-800 bg-white border-gray-300 hover:bg-gray-50 focus:ring-primary-600 focus:text-primary-600 focus:bg-primary-50 focus:border-primary-600 dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-600 dark:hover:border-gray-500 dark:text-gray-200 dark:focus:text-primary-400 dark:focus:border-primary-400 dark:focus:bg-gray-800"
-            >
-              <span className="flex items-center gap-1">
-                <span className="">Cancel</span>
-              </span>
-            </button>
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center py-1 gap-1 font-medium rounded-lg border transition-colors outline-none focus:ring-offset-2 focus:ring-2 focus:ring-inset dark:focus:ring-offset-0 min-h-[2.25rem] px-4 text-sm text-white shadow focus:ring-white border-transparent bg-red-600 hover:bg-red-500 focus:bg-red-700 focus:ring-offset-red-700"
-            >
-              <span className="flex items-center gap-1">
-                <span className="">Confirm</span>
-              </span>
-            </button>
+            {/* overlay */}
+            <div
+              aria-hidden="true"
+              className="fixed inset-0 w-full h-full bg-black/50 cursor-pointer"
+            ></div>
+            {/* delete confirmation Modal */}
+            <div className="hidden relative w-full cursor-pointer pointer-events-none transition my-auto p-4">
+              <div className="hidden w-full py-2 bg-white/30 backdrop-blur-lg shadow-2xl border-2 border-gray-600/10 cursor-default pointer-events-auto  relative rounded-xl mx-auto max-w-sm">
+                <button
+                  tabIndex={-1}
+                  type="button"
+                  className="absolute top-2 right-2 rtl:right-auto rtl:left-2"
+                >
+                  <svg
+                    title="Close"
+                    tabIndex={-1}
+                    className="h-4 w-4 cursor-pointer text-gray-400"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  <span className="sr-only">Close</span>
+                </button>
+                <div className="space-y-2 p-2">
+                  <div className="p-4 space-y-2 text-center dark:text-white">
+                    <h2
+                      className="text-xl font-bold tracking-tight"
+                      id="page-action.heading"
+                    >
+                      Delete John Doe
+                    </h2>
+                    <p className="text-gray-500">
+                      Are you sure you would like to do this?
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div
+                    aria-hidden="true"
+                    className="border-t dark:border-gray-700 px-2"
+                  />
+                  <div className="px-6 py-2">
+                    <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
+                      <button
+                        type="button"
+                        className="inline-flex items-center justify-center py-1 gap-1 font-medium rounded-lg border transition-colors outline-none focus:ring-offset-2 focus:ring-2 focus:ring-inset dark:focus:ring-offset-0 min-h-[2.25rem] px-4 text-sm text-gray-800 bg-white border-gray-300 hover:bg-gray-50 focus:ring-primary-600 focus:text-primary-600 focus:bg-primary-50 focus:border-primary-600 dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-600 dark:hover:border-gray-500 dark:text-gray-200 dark:focus:text-primary-400 dark:focus:border-primary-400 dark:focus:bg-gray-800"
+                      >
+                        <span className="flex items-center gap-1">
+                          <span className="">Cancel</span>
+                        </span>
+                      </button>
+                      <button
+                        type="submit"
+                        className="inline-flex items-center justify-center py-1 gap-1 font-medium rounded-lg border transition-colors outline-none focus:ring-offset-2 focus:ring-2 focus:ring-inset dark:focus:ring-offset-0 min-h-[2.25rem] px-4 text-sm text-white shadow focus:ring-white border-transparent bg-red-600 hover:bg-red-500 focus:bg-red-700 focus:ring-offset-red-700"
+                      >
+                        <span className="flex items-center gap-1">
+                          <span className="">Confirm</span>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
         </div>
       </main>
