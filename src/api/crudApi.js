@@ -34,4 +34,13 @@ const updateItem = async (id, item) => {
         });
         return res.json()
 }
- export {addItem , getData, getSingleItem, updateItem}
+const deleteItem = async (id) => {
+    const res = await fetch(`${BASE_URL}/item/${id}`,
+        {
+            method : "DELETE",
+            headers : {"Content-Type" : "application/json"},
+        });
+        return res.json();
+        }
+
+ export {addItem , getData, getSingleItem, updateItem, deleteItem}
