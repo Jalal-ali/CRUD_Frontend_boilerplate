@@ -7,16 +7,17 @@ const App = () => {
   const [titles, setTitles] = useState({ add: "", update: "" });
   const [descriptions, setDescs] = useState({ add: "", update: "" });
   const [ids, setIds] = useState({ get: "", update: "", delete: "" });
-  const refresh = useState(false);
+  const [refresh, setRefresh] = useState(false);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [refresh]);
+
 
   // Get all data 
   const loadData = async () => {
     const data = await getData();
-    console.log(data.data);
+    console.log("Loaded data:", data.data);
     setItems(data.data);
   }
   // ADD Item
@@ -36,16 +37,17 @@ const App = () => {
     setDescs(p => ({ ...p, add: "" }));
   }
   // Get single item 
-  const getItem = async () => {
+  const getItem = async (id) => {
     try {
-      const id = ids.get.trim();
+      // const id = ids.get.trim();
+      // const id = id.trim();
+    //  alert(id);
       if (!id || id.length === 0) {
         console.log("No ID is provided !");
         setIds(p => ({ ...p, get: "" }));
         return;
       }
       console.log("ID for single ====> " + " " + id);
-
       const data = await getSingleItem(id);
       if (!data.item) {
         console.log("No item found !");
@@ -57,55 +59,72 @@ const App = () => {
       setIds(p => ({ ...p, get: "" }));
     }
     catch (error) {
-    if (error.response?.status === 400){
-      console.log("Invalid ID format");
-    } else if (error.response?.status === 404) {
-      console.log("Item not found");
-    } else {
-      console.log("Something went wrong");
+      if (error.response?.status === 400) {
+        console.log("Invalid ID format");
+      } else if (error.response?.status === 404) {
+        console.log("Item not found");
+      } else {
+        console.log("Something went wrong");
+      }
     }
-  }
   }
 
   // Update a Item 
   const update = async (title, description) => {
-    const id = ids.update.trim();
-    if (!id || id.length === 0) {
-      console.log("No ID is provided !");
+    try {
+      const id = ids.update.trim();
+      if (!id || id.length === 0) {
+        console.log("No ID is provided !");
+        setIds(p => ({ ...p, update: "" }));
+        return;
+      }
+      title = title.trim();
+      description = description.trim();
+      if (!title || !description) {
+        alert("Title and description are required !");
+        return;
+      }
+      const data = await updateItem(id, { title, description });
+      if (!data.message) {
+        setIds(p => ({ ...p, update: "" }));
+        alert("Invalid Item ID");
+        return;
+      }
+      alert(data.message);
+      
+      if(id === singleItem._id){
+     alert(id);
+      getItem(id);
+      }
+      console.log(data.item);
+      
+      // setItems([...items]);
+      setRefresh(prev => !prev);
+      // reset values 
       setIds(p => ({ ...p, update: "" }));
-      return;
+      setTitles(p => ({ ...p, update: "" }));
+      setDescs(p => ({ ...p, update: "" }));
+    } catch (error) {
+      alert("Error : ", error.message);
     }
-
-    title = title.trim();
-    description = description.trim();
-    if (!title || !description) {
-      alert("Title and description are required !");
-      return;
-    }
-
-    const data = await updateItem(id, { title, description });
-    alert(data.message);
-    setItems([...items]);
-    // reset values 
-    setIds(p => ({ ...p, update: "" }));
-    setTitles(p => ({ ...p, update: "" }));
-    setDescs(p => ({ ...p, update: "" }));
   }
   // delete a Item 
   const deleteById = async () => {
-    const id = ids.delete;
-    if (!id || id.length === 0) {
-      console.log("No ID is provided !");
+    try {
+      const id = ids.delete.trim();
+      if (!id || id.length === 0) {
+        console.log("No ID is provided !");
+        setIds(p => ({ ...p, delete: "" }));
+        return;
+      }
+      console.log("ID for delete ====> " + " " + id);
+      const data = await deleteItem(id);
       setIds(p => ({ ...p, delete: "" }));
-      return;
+      alert(data.message);
+      console.log(data);
+    } catch (error) {
+      alert("Error : ", error.message);
     }
-    console.log("ID for delete ====> " + " " + id);
-    const data = await deleteItem(id);
-    setIds(p => ({ ...p, delete: "" }));
-    setItems([...items]);
-    alert(data.message);
-    console.log(data);
-
 
   }
 
@@ -128,8 +147,8 @@ const App = () => {
               <ul className="grid gap-4 sm:grid-cols-2">
                 {items.map((value, index) => (
                   <li key={value._id || index} className="bg-gray-300/20  border-2 border-gray-300/10 shadow-md rounded-lg p-4">
-                    <div className="text-sm text-gray-500">#{index + 1}</div>
-                    <div className="mt-2 text-xs text-gray-400 break-all"><span className="font-semibold text-gray-700">ID:</span> {value._id}</div>
+                    <div className="text-sm text-white "><span className='bg-gray-600 rounded px-2 py-0.5'>{index + 1}</span></div>
+                    <div className="mt-4 text-xs text-gray-400 break-all"><span className="font-semibold text-gray-700">ID:</span> {value._id}</div>
                     <div className="mt-2"><span className="font-semibold">Title:</span> <span className="ml-1 text-gray-800">{value.title}</span></div>
                     <p className="mt-2 text-gray-600"><span className="font-semibold">Description:</span> <span className="ml-1">{value.description}</span></p>
                   </li>
@@ -151,7 +170,7 @@ const App = () => {
                   placeholder="Title"
                   value={titles.add}
                   onChange={(e) => {
-                    setTitles(p => ({ ...p, add: e.target.value }));                    
+                    setTitles(p => ({ ...p, add: e.target.value }));
                   }}
                   required
                   className="border-2 border-gray-400/20 rounded px-3 py-2 focus:outline-none focus:border-emerald-400/30 focus:bg-emerald-50/30 transition"
@@ -178,10 +197,10 @@ const App = () => {
               <h2 className="text-lg font-medium mb-3">Search Single Item by ID</h2>
               <form onSubmit={(e) => {
                 e.preventDefault();
-                getItem();
+                getItem(ids.get.trim());
               }} className='flex flex-col sm:flex-row sm:items-center gap-3'>
                 <input onChange={(e) => {
-                setIds(p => ({ ...p, get: e.target.value }))
+                  setIds(p => ({ ...p, get: e.target.value }))
                 }}
                   type="text" placeholder="Enter ID" value={ids.get} required className='border-2 border-gray-400/20 rounded px-3 py-2 w-full sm:w-auto focus:outline-none  focus:border-blue-400/30 focus:bg-blue-50/40 transition' />
                 <button type="submit" className='bg-blue-400 text-white px-4 py-2 rounded hover:bg-blue-500'>Search</button>
@@ -209,16 +228,14 @@ const App = () => {
                 update(titles.update, descriptions.update)
               }} className="flex flex-col gap-3">
                 <input onChange={(e) => {
-                  const val = e.target.value.trim()
-                  if (val) setIds(p => ({ ...p, update: val }))
+                  setIds(p => ({ ...p, update: e.target.value }))
                 }} type="text" placeholder="Enter ID" value={ids.update} className='border-2 border-gray-400/20 rounded px-3 py-2 focus:outline-none focus:border-amber-400/30 focus:bg-amber-50/30 transition' />
                 <input
                   type="text"
                   placeholder="Title"
                   value={titles.update}
                   onChange={(e) => {
-                    const val = e.target.value;
-                    if (val) setTitles(p => ({ ...p, update: val }));
+                    setTitles(p => ({ ...p, update: e.target.value }));
 
                   }}
                   required
@@ -228,8 +245,7 @@ const App = () => {
                   placeholder="Description"
                   value={descriptions.update}
                   onChange={(e) => {
-                    const val = e.target.value;
-                    if (val) setDescs(p => ({ ...p, update: val }));
+                    setDescs(p => ({ ...p, update: e.target.value }));
                   }}
                   required
                   className='border-2 border-gray-400/20 rounded px-3 py-2 h-28 resize-y focus:outline-none focus:border-amber-400/30 focus:bg-amber-50/30 transition'
@@ -250,21 +266,21 @@ const App = () => {
                 deleteById();
               }} className='flex flex-col sm:flex-row sm:items-center gap-3'>
                 <input onChange={(e) => {
-                  const val = e.target.value.trim();
-                  if (val) setIds(p => ({ ...p, delete: val }))
+                  setIds(p => ({ ...p, delete: e.target.value }))
                 }}
                   type="text" placeholder="Enter ID" value={ids.delete} required className='border-2 border-gray-400/20 rounded px-3 py-2 w-full sm:w-auto focus:outline-none focus:border-red-500/30 focus:bg-red-50/40 transition' />
                 <button type="submit" className='bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600'>Delete</button>
               </form>
             </div>
           </section>
+          {/* delete confirmation Modal */}
           <div className="hidden fixed inset-0 z-40 min-h-full overflow-y-auto overflow-x-hidden transition flex items-center">
             {/* overlay */}
             <div
               aria-hidden="true"
               className="fixed inset-0 w-full h-full bg-black/50 cursor-pointer"
             ></div>
-            {/* delete confirmation Modal */}
+            {/* Modal */}
             <div className="hidden relative w-full cursor-pointer pointer-events-none transition my-auto p-4">
               <div className="hidden w-full py-2 bg-white/30 backdrop-blur-lg shadow-2xl border-2 border-gray-600/10 cursor-default pointer-events-auto  relative rounded-xl mx-auto max-w-sm">
                 <button
