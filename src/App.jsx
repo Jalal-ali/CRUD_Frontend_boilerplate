@@ -41,7 +41,7 @@ const App = () => {
     try {
       // const id = ids.get.trim();
       // const id = id.trim();
-    //  alert(id);
+      //  alert(id);
       if (!id || id.length === 0) {
         console.log("No ID is provided !");
         setIds(p => ({ ...p, get: "" }));
@@ -91,13 +91,12 @@ const App = () => {
         return;
       }
       alert(data.message);
-      
-      if(id === singleItem._id){
-     alert(id);
-      getItem(id);
+      if (id === singleItem._id) {
+        //  alert(id);
+        getItem(id);
       }
       console.log(data.item);
-      
+
       // setItems([...items]);
       setRefresh(prev => !prev);
       // reset values 
@@ -105,7 +104,7 @@ const App = () => {
       setTitles(p => ({ ...p, update: "" }));
       setDescs(p => ({ ...p, update: "" }));
     } catch (error) {
-      alert("Error : ", error.message);
+      console.log("Error : ", error.message);
     }
   }
   // delete a Item 
@@ -121,6 +120,11 @@ const App = () => {
       const data = await deleteItem(id);
       setIds(p => ({ ...p, delete: "" }));
       alert(data.message);
+      if (id === singleItem._id) {
+         alert(id);
+         setSingleItem(null)
+        // getItem(id);
+      }
       setRefresh(prev => !prev)
       console.log(data);
     } catch (error) {
