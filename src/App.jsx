@@ -121,6 +121,7 @@ const App = () => {
       const data = await deleteItem(id);
       setIds(p => ({ ...p, delete: "" }));
       alert(data.message);
+      setRefresh(prev => !prev)
       console.log(data);
     } catch (error) {
       alert("Error : ", error.message);
