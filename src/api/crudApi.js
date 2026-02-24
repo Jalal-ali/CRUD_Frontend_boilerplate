@@ -1,4 +1,6 @@
-const BASE_URL = "http://localhost:3000/api/v2"
+
+const URL = import.meta.env.VITE_API_URL ; 
+const BASE_URL = `${URL}/api/v2`
 
 const addItem = async (item) => {
     const res = await fetch(`${BASE_URL}/add`,

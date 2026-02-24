@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { getData, addItem, getSingleItem, updateItem, deleteItem } from './api/crudApi.js'
+import React, { useEffect, useRef, useState } from 'react';
+import { getData, addItem, getSingleItem, updateItem, deleteItem } from './api/crudApi.js' ;
 
 const App = () => {
+
   const [items, setItems] = useState([]);
   const [singleItem, setSingleItem] = useState(null);
   const [titles, setTitles] = useState({ add: "", update: "" });
